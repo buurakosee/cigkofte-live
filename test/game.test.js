@@ -45,6 +45,9 @@ test("WebSocket server serves HTML and broadcasts simulated events", async () =>
     const html = await res.text();
     assert.match(html, /Çiğköfte Ustası/);
 
+    const threeRes = await fetch(`http://127.0.0.1:${port}/vendor/three.module.js`);
+    assert.equal(threeRes.status, 200);
+
     const ws = new WebSocket(`ws://127.0.0.1:${port}`);
     const events = [];
     await new Promise((resolve) => {

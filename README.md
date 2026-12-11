@@ -17,10 +17,9 @@
 
 ## ✨ Features
 
+- **Real-Time 3D Kitchen (Three.js):** Metallic hammered copper tray, wooden countertop, dynamic spice lighting, 3D particles, and articulated 3D female/male chefs with animated kneading arms and a live 3D waiting queue.
+- **Turkish Voice Lines & Custom Voice Recorder:** Built-in Turkish voice lines (*"Acı istiyon mu abi? Bol isotlu geliyor!"*, *"Limon da sıkayım mı?"*, *"Çiğköften hazır abim!"*) plus a built-in microphone recorder so streamers can record their own funny voice clips right in the browser.
 - **Real-Time TikTok Live Integration:** Connects to any public live stream via `@username` using `tiktok-live-connector` (no login or password needed).
-- **2D Animated Characters & Queue:** Female (`!kadın`) and Male (`!erkek`) 2D chefs line up in a visual queue (auto-detected from Turkish names or chosen via chat!) and reach their animated hands into the copper tray to knead.
-- **Procedural WebAudio Sound Effects:** Kneading thuds, spice sizzle (`!isot`), lemon splash (`!limon`), gift fanfare, and portion-ready bell — zero external audio files required.
-- **Interactive Copper Tray (SVG):** Viewers knead the çiğköfte tray together:
   - **❤️ Likes:** Knead progress & heart sparks
   - **💬 Chat Commands:** `!isot` (raises Spice %), `!limon` (speed boost), `!lavaş` / `!nar` (combo multiplier up to `5x`)
   - **🎁 Gifts:** Big knead boost + spice surge + floating VIP effect

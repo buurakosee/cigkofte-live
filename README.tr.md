@@ -17,10 +17,9 @@
 
 ## ✨ Özellikler
 
+- **Gerçek Zamanlı 3D Mutfak (Three.js):** Metalik parlayan 3D bakır tepsi, ahşap tezgah, acı arttıkça parlayan köz ışığı, 3D parçacıklar, hareketli kollu 3D kadın/erkek ustalar ve tepsi arkasında zıplayarak sıra bekleyen 3D çıraklar kuyruğu.
+- **Türkçe Sesli Replikler & Kendi Sesini Kaydetme:** Otomatik Türkçe seslendirme (*"Acı istiyon mu abi? Bol isotlu geliyor!"*, *"Limon da sıkayım mı?"*, *"Çiğköften hazır abim!"*) + tarayıcı mikrofonundan kendi komik repliklerinizi kaydedip yayında çalma özelliği!
 - **Gerçek TikTok Canlı Yayın Bağlantısı:** `@kullaniciadi` ile herkese açık canlı yayına şifresiz bağlanır (`tiktok-live-connector`).
-- **2D Animasyonlu Kadın/Erkek Karakterler & Sıra Kuyruğu:** İzleyiciler isimlerinden otomatik tanınarak veya sohbette `!kadın` / `!erkek` yazarak sıraya girer; tepsi başına geçince elleri hareket ederek çiğköfteyi yoğurur.
-- **Canlı Ses Efektleri (WebAudio):** Yoğurma şaplağı, isot cızırtısı (`!isot`), limon sıçrama sesi (`!limon`), hediye fanfarı ve porsiyon zili (harici ses dosyası gerektirmez).
-- **İnteraktif Bakır Tepsi (SVG):** İzleyiciler birlikte çiğköfte yoğurur:
   - **❤️ Beğeni:** Yoğurma ilerlemesi ve kalp kıvılcımları
   - **💬 Sohbet Komutları:** `!isot` (Acı % artırır), `!limon` (ekstra yoğurma), `!lavaş` / `!nar` (`5x`'e kadar combo çarpanı)
   - **🎁 Hediye:** Dev yoğurma gücü, acı patlaması ve VIP efekti

@@ -9,5 +9,5 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
-      - run: node --check public/app.js
+      - run: node --check public/app.js && node --check public/scene3d.js && node --check public/voice.js
       - run: npm test

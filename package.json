@@ -9,6 +9,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
+    "three": "^0.187.0",
     "tiktok-live-connector": "^1.2.3",
     "ws": "^8.18.0"
   }

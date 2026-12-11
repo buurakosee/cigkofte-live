@@ -8,6 +8,7 @@ import { CigkofteGame } from "./game.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, "../public");
+const THREE_DIR = path.resolve(__dirname, "../node_modules/three/build");
 
 export function createCigkofteServer(port = Number(process.env.PORT) || 3456) {
   const game = new CigkofteGame();
@@ -17,11 +18,21 @@ export function createCigkofteServer(port = Number(process.env.PORT) || 3456) {
 
   const server = http.createServer((req, res) => {
     const urlPath = (req.url || "/").split("?")[0];
-    const file = urlPath === "/overlay" || urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
-    const target = path.join(PUBLIC_DIR, file);
-    if (!target.startsWith(PUBLIC_DIR) || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
-      res.writeHead(404);
-      return res.end("Not found");
+    let target;
+    if (urlPath.startsWith("/vendor/")) {
+      const rel = urlPath.slice("/vendor/".length).replace(/^\/+/, "");
+      target = path.resolve(THREE_DIR, rel);
+      if (!target.startsWith(THREE_DIR) || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
+        res.writeHead(404);
+        return res.end("Not found");
+      }
+    } else {
+      const file = urlPath === "/overlay" || urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
+      target = path.resolve(PUBLIC_DIR, file);
+      if (!target.startsWith(PUBLIC_DIR) || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
+        res.writeHead(404);
+        return res.end("Not found");
+      }
     }
     const ext = path.extname(target);
     const mime = ext === ".html" ? "text/html; charset=utf-8"
