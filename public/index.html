@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🌶️ Çiğköfte Ustası — TikTok Live Oyunu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- KONTROL & SIMULATOR PANELI (OBS modunda gizlenir) -->
+  <aside id="dock" class="dock">
+    <div class="dock-row">
+      <div class="brand">🌶️ <b>Çiğköfte Ustası</b> <span id="conn-pill" class="badge off">Bağlı değil</span></div>
+      <form id="conn-form" class="conn-form">
+        <input id="tt-user" type="text" placeholder="@tiktok_kullanici" required>
+        <button type="submit" id="btn-conn" class="btn primary">Canlı Yayına Bağlan</button>
+        <button type="button" id="btn-disc" class="btn" hidden>Kes</button>
+      </form>
+      <div class="dock-actions">
+        <button id="btn-obs" class="btn">📺 OBS Linki Kopyala</button>
+        <button id="btn-sound" class="btn">🔇 Ses Kapalı</button>
+        <button id="btn-reset" class="btn danger">↻ Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="dock-row sim-row">
+      <span class="sim-lbl">🧪 Test / Simülatör:</span>
+      <button class="btn sim" data-sim="like">❤️ +5 Beğeni</button>
+      <button class="btn sim" data-sim="isot">🌶️ !isot</button>
+      <button class="btn sim" data-sim="limon">🍋 !limon</button>
+      <button class="btn sim" data-sim="lavas">🌯 !lavaş</button>
+      <button class="btn sim" data-sim="gift">🎁 Hediye (5💎)</button>
+      <button class="btn sim" data-sim="follow">🧑‍🍳 +Takip</button>
+      <button id="btn-demo" class="btn accent">🤖 Otomatik Demo</button>
+    </div>
+    <p id="dock-msg" class="dock-msg"></p>
+  </aside>
+
+  <!-- OYUN SAHNESI (OBS Browser Source burada görünür) -->
+  <main class="stage">
+    <header class="hud-top">
+      <div class="hud-pill"><span id="lvl-name">Seviye 1 · Çırak Tepsisi</span></div>
+      <div class="hud-pill gold">🌯 <b id="portions">0</b> Porsiyon</div>
+      <div class="hud-pill fire">⚡ Combo <b id="combo">1x</b></div>
+    </header>
+
+    <section class="arena">
+      <!-- BAKIR TEPSI & CANLI EFEKTLER -->
+      <div class="tray-col">
+        <div id="tray-wrap" class="tray-wrap">
+          <div id="fx-layer" class="fx-layer"></div>
+          <div id="portion-banner" class="portion-banner" hidden></div>
+
+          <svg class="tray-svg" viewBox="0 0 360 320" aria-label="Bakır Çiğköfte Tepsisi">
+            <defs>
+              <radialGradient id="copperRim" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fbbf24"/>
+                <stop offset="55%" stop-color="#b45309"/>
+                <stop offset="100%" stop-color="#78350f"/>
+              </radialGradient>
+              <radialGradient id="copperIn" cx="50%" cy="45%" r="60%">
+                <stop offset="0%" stop-color="#d97706"/>
+                <stop offset="75%" stop-color="#92400e"/>
+                <stop offset="100%" stop-color="#451a03"/>
+              </radialGradient>
+              <radialGradient id="kofteGrad" cx="42%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#b91c1c"/>
+                <stop offset="60%" stop-color="#7f1d1d"/>
+                <stop offset="100%" stop-color="#450a0a"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Gölge -->
+            <ellipse cx="180" cy="182" rx="152" ry="118" fill="rgba(0,0,0,0.45)"/>
+            <!-- Bakır Tepsi Dış Kenar -->
+            <ellipse cx="180" cy="168" rx="150" ry="116" fill="url(#copperRim)" stroke="#fde68a" stroke-width="2.5"/>
+            <!-- Tepsi İçi -->
+            <ellipse cx="180" cy="168" rx="134" ry="100" fill="url(#copperIn)" stroke="#78350f" stroke-width="2"/>
+            <!-- Yoğurma Tırtıkları -->
+            <ellipse cx="180" cy="168" rx="116" ry="84" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" stroke-dasharray="6 8"/>
+
+            <!-- Marul & Limon Garnitür -->
+            <circle cx="84" cy="195" r="20" fill="#16a34a" opacity="0.85"/>
+            <circle cx="96" cy="206" r="16" fill="#22c55e" opacity="0.85"/>
+            <circle cx="272" cy="195" r="16" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
+            <path d="M 272 179 L 272 211 M 256 195 L 288 195" stroke="#fef9c3" stroke-width="1.5"/>
+
+            <!-- Çiğköfte Harcı (İlerlemeye göre büyür/şekillenir) -->
+            <g id="kofte-mound" style="transform-origin:180px 168px">
+              <ellipse cx="180" cy="168" rx="76" ry="54" fill="url(#kofteGrad)" stroke="#450a0a" stroke-width="2"/>
+              <ellipse cx="164" cy="154" rx="22" ry="12" fill="rgba(255,255,255,0.08)"/>
+              <!-- İsot taneleri -->
+              <circle cx="150" cy="165" r="2.5" fill="#1c1917"/>
+              <circle cx="195" cy="152" r="2.5" fill="#1c1917"/>
+              <circle cx="208" cy="178" r="2.5" fill="#1c1917"/>
+              <circle cx="168" cy="184" r="2.5" fill="#1c1917"/>
+              <circle cx="182" cy="164" r="2" fill="#dc2626"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- YOĞURMA & ACI BARLARI -->
+        <div class="meters">
+          <div class="meter-box">
+            <div class="m-head"><span>🤲 Yoğurma</span><b id="knead-txt">0 / 100 (%0)</b></div>
+            <div class="bar-bg"><div id="knead-bar" class="bar-fg knead" style="width:0%"></div></div>
+          </div>
+          <div class="meter-box">
+            <div class="m-head"><span>🌶️ Acı / İsot</span><b id="spice-txt">%25</b></div>
+            <div class="bar-bg"><div id="spice-bar" class="bar-fg spice" style="width:25%"></div></div>
+          </div>
+        </div>
+
+        <div class="cmd-hint">
+          <span>💬 Sohbet: <code>!isot</code> · <code>!limon</code> · <code>!lavaş</code></span>
+          <span>❤️ Beğeni &amp; 🎁 Hediye = Süper Yoğurma</span>
+        </div>
+      </div>
+
+      <!-- LİDERLİK & CANLI AKIŞ -->
+      <div class="side-col">
+        <div class="glass-card">
+          <h3>🏆 En İyi Ustalar</h3>
+          <ol id="top-chefs" class="chefs"></ol>
+        </div>
+        <div class="glass-card">
+          <h3>⚡ Canlı Olaylar</h3>
+          <ul id="feed" class="feed"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
