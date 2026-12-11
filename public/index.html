@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>🌶️ Çiğköfte Ustası — TikTok Live Oyunu</title>
+  <title>🌶️ Çiğköfte Ustası — 2D TikTok Live Oyunu</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- KONTROL & SIMULATOR PANELI (OBS modunda gizlenir) -->
   <aside id="dock" class="dock">
     <div class="dock-row">
-      <div class="brand">🌶️ <b>Çiğköfte Ustası</b> <span id="conn-pill" class="badge off">Bağlı değil</span></div>
+      <div class="brand">🌶️ <b>Çiğköfte Ustası 2D</b> <span id="conn-pill" class="badge off">Bağlı değil</span></div>
       <form id="conn-form" class="conn-form">
         <input id="tt-user" type="text" placeholder="@tiktok_kullanici" required>
         <button type="submit" id="btn-conn" class="btn primary">Canlı Yayına Bağlan</button>
@@ -18,13 +18,15 @@
       </form>
       <div class="dock-actions">
         <button id="btn-obs" class="btn">📺 OBS Linki Kopyala</button>
-        <button id="btn-sound" class="btn">🔇 Ses Kapalı</button>
+        <button id="btn-sound" class="btn">🔇 Ses Kapalı (Aç)</button>
         <button id="btn-reset" class="btn danger">↻ Sıfırla</button>
       </div>
     </div>
 
     <div class="dock-row sim-row">
       <span class="sim-lbl">🧪 Test / Simülatör:</span>
+      <button class="btn sim" data-sim="kadin">👩 !kadın</button>
+      <button class="btn sim" data-sim="erkek">👨 !erkek</button>
       <button class="btn sim" data-sim="like">❤️ +5 Beğeni</button>
       <button class="btn sim" data-sim="isot">🌶️ !isot</button>
       <button class="btn sim" data-sim="limon">🍋 !limon</button>
@@ -36,7 +38,7 @@
     <p id="dock-msg" class="dock-msg"></p>
   </aside>
 
-  <!-- OYUN SAHNESI (OBS Browser Source burada görünür) -->
+  <!-- 2D OYUN SAHNESI (OBS Browser Source burada görünür) -->
   <main class="stage">
     <header class="hud-top">
       <div class="hud-pill"><span id="lvl-name">Seviye 1 · Çırak Tepsisi</span></div>
@@ -45,58 +47,71 @@
     </header>
 
     <section class="arena">
-      <!-- BAKIR TEPSI & CANLI EFEKTLER -->
+      <!-- 2D MUTFAK SAHNESİ: SIRADAKİLER + AKTİF YOĞURAN USTA + BAKIR TEPSİ -->
       <div class="tray-col">
         <div id="tray-wrap" class="tray-wrap">
           <div id="fx-layer" class="fx-layer"></div>
           <div id="portion-banner" class="portion-banner" hidden></div>
 
-          <svg class="tray-svg" viewBox="0 0 360 320" aria-label="Bakır Çiğköfte Tepsisi">
-            <defs>
-              <radialGradient id="copperRim" cx="45%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#fbbf24"/>
-                <stop offset="55%" stop-color="#b45309"/>
-                <stop offset="100%" stop-color="#78350f"/>
-              </radialGradient>
-              <radialGradient id="copperIn" cx="50%" cy="45%" r="60%">
-                <stop offset="0%" stop-color="#d97706"/>
-                <stop offset="75%" stop-color="#92400e"/>
-                <stop offset="100%" stop-color="#451a03"/>
-              </radialGradient>
-              <radialGradient id="kofteGrad" cx="42%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#b91c1c"/>
-                <stop offset="60%" stop-color="#7f1d1d"/>
-                <stop offset="100%" stop-color="#450a0a"/>
-              </radialGradient>
-            </defs>
+          <!-- Sıradaki Çıraklar Kuyruğu -->
+          <div class="queue-strip">
+            <span class="q-title">⏳ Tepsi Sırası</span>
+            <div id="queue-list" class="queue-list"></div>
+          </div>
 
-            <!-- Gölge -->
-            <ellipse cx="180" cy="182" rx="152" ry="118" fill="rgba(0,0,0,0.45)"/>
-            <!-- Bakır Tepsi Dış Kenar -->
-            <ellipse cx="180" cy="168" rx="150" ry="116" fill="url(#copperRim)" stroke="#fde68a" stroke-width="2.5"/>
-            <!-- Tepsi İçi -->
-            <ellipse cx="180" cy="168" rx="134" ry="100" fill="url(#copperIn)" stroke="#78350f" stroke-width="2"/>
-            <!-- Yoğurma Tırtıkları -->
-            <ellipse cx="180" cy="168" rx="116" ry="84" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" stroke-dasharray="6 8"/>
+          <!-- 2D Sahne: Aktif Usta + Eller + Bakır Tepsi -->
+          <div class="kitchen-scene">
+            <div id="kneader-stage" class="kneader-stage">
+              <div class="kneader-empty">Tepsi boş — sıraya girmek için beğeni/yorum at!</div>
+            </div>
 
-            <!-- Marul & Limon Garnitür -->
-            <circle cx="84" cy="195" r="20" fill="#16a34a" opacity="0.85"/>
-            <circle cx="96" cy="206" r="16" fill="#22c55e" opacity="0.85"/>
-            <circle cx="272" cy="195" r="16" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
-            <path d="M 272 179 L 272 211 M 256 195 L 288 195" stroke="#fef9c3" stroke-width="1.5"/>
+            <svg class="tray-svg" viewBox="0 0 360 230" aria-label="Bakır Çiğköfte Tepsisi">
+              <defs>
+                <radialGradient id="copperRim" cx="45%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#fbbf24"/>
+                  <stop offset="55%" stop-color="#b45309"/>
+                  <stop offset="100%" stop-color="#78350f"/>
+                </radialGradient>
+                <radialGradient id="copperIn" cx="50%" cy="45%" r="60%">
+                  <stop offset="0%" stop-color="#d97706"/>
+                  <stop offset="75%" stop-color="#92400e"/>
+                  <stop offset="100%" stop-color="#451a03"/>
+                </radialGradient>
+                <radialGradient id="kofteGrad" cx="42%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#dc2626"/>
+                  <stop offset="55%" stop-color="#7f1d1d"/>
+                  <stop offset="100%" stop-color="#450a0a"/>
+                </radialGradient>
+              </defs>
 
-            <!-- Çiğköfte Harcı (İlerlemeye göre büyür/şekillenir) -->
-            <g id="kofte-mound" style="transform-origin:180px 168px">
-              <ellipse cx="180" cy="168" rx="76" ry="54" fill="url(#kofteGrad)" stroke="#450a0a" stroke-width="2"/>
-              <ellipse cx="164" cy="154" rx="22" ry="12" fill="rgba(255,255,255,0.08)"/>
-              <!-- İsot taneleri -->
-              <circle cx="150" cy="165" r="2.5" fill="#1c1917"/>
-              <circle cx="195" cy="152" r="2.5" fill="#1c1917"/>
-              <circle cx="208" cy="178" r="2.5" fill="#1c1917"/>
-              <circle cx="168" cy="184" r="2.5" fill="#1c1917"/>
-              <circle cx="182" cy="164" r="2" fill="#dc2626"/>
-            </g>
-          </svg>
+              <!-- Ahşap Tezgah Kenarı -->
+              <rect x="8" y="150" width="344" height="72" rx="18" fill="#29170b" stroke="#57321a" stroke-width="2"/>
+              <!-- Gölge -->
+              <ellipse cx="180" cy="136" rx="154" ry="86" fill="rgba(0,0,0,0.45)"/>
+              <!-- Bakır Tepsi Dış Kenar -->
+              <ellipse cx="180" cy="122" rx="150" ry="82" fill="url(#copperRim)" stroke="#fde68a" stroke-width="2.5"/>
+              <!-- Tepsi İçi -->
+              <ellipse cx="180" cy="122" rx="134" ry="68" fill="url(#copperIn)" stroke="#78350f" stroke-width="2"/>
+              <!-- Yoğurma Tırtıkları -->
+              <ellipse cx="180" cy="122" rx="116" ry="56" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2" stroke-dasharray="6 8"/>
+
+              <!-- Marul & Limon Garnitür -->
+              <circle cx="82" cy="138" r="17" fill="#16a34a" opacity="0.9"/>
+              <circle cx="95" cy="147" r="14" fill="#22c55e" opacity="0.9"/>
+              <circle cx="275" cy="138" r="15" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
+              <path d="M 275 123 L 275 153 M 260 138 L 290 138" stroke="#fef9c3" stroke-width="1.5"/>
+
+              <!-- Çiğköfte Harcı (Yoğruldukça ezilip büyür) -->
+              <g id="kofte-mound" style="transform-origin:180px 122px">
+                <ellipse cx="180" cy="122" rx="76" ry="40" fill="url(#kofteGrad)" stroke="#450a0a" stroke-width="2"/>
+                <ellipse cx="164" cy="112" rx="22" ry="9" fill="rgba(255,255,255,0.1)"/>
+                <circle cx="148" cy="120" r="2.5" fill="#1c1917"/>
+                <circle cx="195" cy="112" r="2.5" fill="#1c1917"/>
+                <circle cx="210" cy="128" r="2.5" fill="#1c1917"/>
+                <circle cx="168" cy="134" r="2.5" fill="#1c1917"/>
+              </g>
+            </svg>
+          </div>
         </div>
 
         <!-- YOĞURMA & ACI BARLARI -->
@@ -112,8 +127,8 @@
         </div>
 
         <div class="cmd-hint">
-          <span>💬 Sohbet: <code>!isot</code> · <code>!limon</code> · <code>!lavaş</code></span>
-          <span>❤️ Beğeni &amp; 🎁 Hediye = Süper Yoğurma</span>
+          <span>💬 Karakter: <code>!kadın</code> · <code>!erkek</code> | Malzeme: <code>!isot</code> · <code>!limon</code> · <code>!lavaş</code></span>
+          <span>❤️ Beğeni &amp; 🎁 Hediye = Sıraya Gir</span>
         </div>
       </div>
 

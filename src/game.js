@@ -8,6 +8,33 @@ export const LEVEL_NAMES = [
   "Altın İsot Şampiyonu",
 ];
 
+const FEMALE_NAMES = [
+  "ayşe", "ayse", "zeynep", "elif", "fatma", "merve", "ece", "esra", "büşra", "busra",
+  "irem", "selin", "sena", "melis", "damla", "derya", "deniz", "ceren", "aslı", "asli",
+  "gamze", "gizem", "hilal", "kübra", "kubra", "leyla", "naz", "özge", "ozge", "pinar",
+  "pınar", "rabia", "sude", "tuğba", "tugba", "yağmur", "yagmur", "aleyna", "defne", "ada",
+];
+const MALE_NAMES = [
+  "ahmet", "mehmet", "burak", "ali", "mustafa", "emre", "mert", "can", "kemal", "hakan",
+  "murat", "yusuf", "ömer", "omer", "fatih", "enes", "furkan", "kerem", "kaan", "berk",
+  "onur", "tarık", "tarik", "serkan", "volkan", "tolga", "umut", "barış", "baris", "araf",
+  "ibrahim", "ismail", "hasan", "hüseyin", "huseyin", "sinan", "eray", "emir", "arda",
+];
+
+export function guessGender(username) {
+  const clean = String(username || "").toLowerCase().replace(/[^a-zçğıöşü]/g, " ");
+  for (const w of FEMALE_NAMES) {
+    if (clean.includes(w)) return "f";
+  }
+  for (const w of MALE_NAMES) {
+    if (clean.includes(w)) return "m";
+  }
+  // Deterministik dağılım (aynı kullanıcı hep aynı karakter kalsın)
+  let sum = 0;
+  for (const ch of String(username || "")) sum += ch.charCodeAt(0);
+  return sum % 2 === 0 ? "f" : "m";
+}
+
 export function goalForLevel(level) {
   return 100 + (Math.max(1, level) - 1) * 50;
 }
@@ -18,6 +45,8 @@ export function levelTitle(level) {
 
 export function parseChatCommand(text) {
   const s = String(text || "").trim().toLowerCase();
+  if (/^!?(kadın|kadin|kız|kiz|bayan)(?:$|\s|[!.,?])/.test(s)) return "gender_f";
+  if (/^!?(erkek|bay|usta)(?:$|\s|[!.,?])/.test(s)) return "gender_m";
   if (/^!?(isot|acı|aci)(?:$|\s|[!.,?])/.test(s)) return "spice";
   if (/^!?(limon)(?:$|\s|[!.,?])/.test(s)) return "lemon";
   if (/^!?(lavaş|lavas|nar|ekmek)(?:$|\s|[!.,?])/.test(s)) return "wrap";
@@ -40,6 +69,8 @@ export class CigkofteGame {
     this.lastChef = null;
     this.scores = new Map();
     this.feed = [];
+    this.currentKneader = null; // { name, gender, action, ts }
+    this.queue = []; // sıradaki karakterler [{ name, gender, action }]
     this.seq = 0;
   }
 
@@ -52,15 +83,49 @@ export class CigkofteGame {
     this.lastEventAt = now;
   }
 
-  _addScore(user, pts, kind) {
+  _addScore(user, pts, kind, forcedGender = null) {
     const key = String(user || "Misafir").trim() || "Misafir";
-    const cur = this.scores.get(key) || { name: key, points: 0, gifts: 0, likes: 0, chats: 0 };
+    const cur = this.scores.get(key) || {
+      name: key,
+      gender: forcedGender || guessGender(key),
+      points: 0,
+      gifts: 0,
+      likes: 0,
+      chats: 0,
+    };
+    if (forcedGender) cur.gender = forcedGender;
     cur.points += pts;
     if (kind === "gift") cur.gifts += 1;
     else if (kind === "like") cur.likes += 1;
     else if (kind === "chat") cur.chats += 1;
     this.scores.set(key, cur);
-    return cur.name;
+    return cur;
+  }
+
+  _enqueueCharacter(profile, action, priority = false) {
+    const item = { name: profile.name, gender: profile.gender, action, ts: Date.now() };
+    if (!this.currentKneader || priority) {
+      if (this.currentKneader && this.currentKneader.name !== item.name) {
+        this.queue = [this.currentKneader, ...this.queue.filter((q) => q.name !== item.name)].slice(0, 5);
+      }
+      this.currentKneader = item;
+      return;
+    }
+    if (this.currentKneader.name === item.name) {
+      this.currentKneader = item;
+      return;
+    }
+    // Mevcut karakter kısa bir beklemeden sonra sıraya girsin; sıradaki öne geçsin
+    const without = this.queue.filter((q) => q.name !== item.name);
+    without.push(item);
+    // Sıra 2+ olduysa önündekini tepsiye geçirip yeni geleni sıraya koy
+    if (without.length >= 2) {
+      const nextUp = without.shift();
+      this.queue = [...without, this.currentKneader].slice(0, 5);
+      this.currentKneader = nextUp;
+    } else {
+      this.queue = without.slice(0, 5);
+    }
   }
 
   _pushFeed(kind, user, text, emoji) {
@@ -84,23 +149,35 @@ export class CigkofteGame {
     return portionsMade;
   }
 
-  handleLike(user, count = 1) {
+  handleLike(user, count = 1, forcedGender = null) {
     const n = Math.max(1, Math.min(50, Number(count) || 1));
-    const name = this._addScore(user, n * 5, "like");
-    const made = this._applyProgress(name, n * 2);
-    this._pushFeed("like", name, `+${n} beğeni yoğurdu`, "❤️");
-    return { effect: "knead", user: name, portionsMade: made, state: this.snapshot() };
+    const prof = this._addScore(user, n * 5, "like", forcedGender);
+    this._enqueueCharacter(prof, "knead");
+    const made = this._applyProgress(prof.name, n * 2);
+    this._pushFeed("like", prof.name, `+${n} beğeni yoğurdu`, "❤️");
+    return { effect: "knead", user: prof.name, gender: prof.gender, portionsMade: made, state: this.snapshot() };
   }
 
-  handleChat(user, comment, now = Date.now()) {
+  handleChat(user, comment, now = Date.now(), forcedGender = null) {
     const cmd = parseChatCommand(comment);
     this._bumpCombo(now);
     let pts = 10;
     let prog = 3;
     let emoji = "💬";
     let label = String(comment || "").slice(0, 42);
+    let gOverride = forcedGender;
 
-    if (cmd === "spice") {
+    if (cmd === "gender_f") {
+      gOverride = "f";
+      emoji = "👩";
+      label = "Kadın usta olarak sıraya girdi!";
+      prog = 5;
+    } else if (cmd === "gender_m") {
+      gOverride = "m";
+      emoji = "👨";
+      label = "Erkek usta olarak sıraya girdi!";
+      prog = 5;
+    } else if (cmd === "spice") {
       this.spice = Math.min(100, this.spice + 10);
       pts = 20 * this.combo;
       prog = 6;
@@ -119,27 +196,30 @@ export class CigkofteGame {
       label = `Lavaş & Nar Ekşisi! (${this.combo}x)`;
     }
 
-    const name = this._addScore(user, pts, "chat");
-    const made = this._applyProgress(name, prog);
-    this._pushFeed(cmd, name, label, emoji);
-    return { effect: cmd, user: name, portionsMade: made, state: this.snapshot() };
+    const prof = this._addScore(user, pts, "chat", gOverride);
+    this._enqueueCharacter(prof, cmd);
+    const made = this._applyProgress(prof.name, prog);
+    this._pushFeed(cmd, prof.name, label, emoji);
+    return { effect: cmd, user: prof.name, gender: prof.gender, portionsMade: made, state: this.snapshot() };
   }
 
-  handleGift(user, giftName = "Hediye", diamondCount = 1, repeatCount = 1) {
+  handleGift(user, giftName = "Hediye", diamondCount = 1, repeatCount = 1, forcedGender = null) {
     const totalDiamonds = Math.max(1, (Number(diamondCount) || 1) * (Number(repeatCount) || 1));
-    const name = this._addScore(user, totalDiamonds * 100, "gift");
+    const prof = this._addScore(user, totalDiamonds * 100, "gift", forcedGender);
+    this._enqueueCharacter(prof, "gift", true);
     this.spice = Math.min(100, this.spice + Math.min(30, totalDiamonds * 3));
     const prog = Math.max(18, totalDiamonds * 14);
-    const made = this._applyProgress(name, prog);
-    this._pushFeed("gift", name, `${giftName} x${repeatCount} gönderdi!`, "🎁");
-    return { effect: "gift", user: name, giftName, totalDiamonds, portionsMade: made, state: this.snapshot() };
+    const made = this._applyProgress(prof.name, prog);
+    this._pushFeed("gift", prof.name, `${giftName} x${repeatCount} gönderdi!`, "🎁");
+    return { effect: "gift", user: prof.name, gender: prof.gender, giftName, totalDiamonds, portionsMade: made, state: this.snapshot() };
   }
 
-  handleFollow(user) {
-    const name = this._addScore(user, 60, "follow");
-    const made = this._applyProgress(name, 15);
-    this._pushFeed("follow", name, "Yeni çırak olarak katıldı!", "🧑‍🍳");
-    return { effect: "follow", user: name, portionsMade: made, state: this.snapshot() };
+  handleFollow(user, forcedGender = null) {
+    const prof = this._addScore(user, 60, "follow", forcedGender);
+    this._enqueueCharacter(prof, "follow");
+    const made = this._applyProgress(prof.name, 15);
+    this._pushFeed("follow", prof.name, "Yeni çırak olarak sıraya girdi!", "🧑‍🍳");
+    return { effect: "follow", user: prof.name, gender: prof.gender, portionsMade: made, state: this.snapshot() };
   }
 
   snapshot() {
@@ -156,6 +236,8 @@ export class CigkofteGame {
       spice: this.spice,
       combo: this.combo,
       lastChef: this.lastChef,
+      currentKneader: this.currentKneader,
+      queue: this.queue,
       topChefs,
       feed: this.feed,
     };

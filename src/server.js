@@ -120,10 +120,10 @@ export function createCigkofteServer(port = Number(process.env.PORT) || 3456) {
         else if (msg.action === "demo_toggle") {
           demoTimer ? stopDemo() : startDemo();
           broadcast("state", { state: game.snapshot(), demoActive: Boolean(demoTimer) });
-        } else if (msg.action === "sim_like") broadcast("event", game.handleLike(msg.user || "Denemeİzleyici", msg.count || 5));
-        else if (msg.action === "sim_chat") broadcast("event", game.handleChat(msg.user || "Denemeİzleyici", msg.text || "!isot"));
-        else if (msg.action === "sim_gift") broadcast("event", game.handleGift(msg.user || "VIP_İzleyici", msg.giftName || "Çiğköfte Tepsisi", msg.diamonds || 5, 1));
-        else if (msg.action === "sim_follow") broadcast("event", game.handleFollow(msg.user || "YeniÇırak"));
+        } else if (msg.action === "sim_like") broadcast("event", game.handleLike(msg.user || "Denemeİzleyici", msg.count || 5, msg.gender || null));
+        else if (msg.action === "sim_chat") broadcast("event", game.handleChat(msg.user || "Denemeİzleyici", msg.text || "!isot", Date.now(), msg.gender || null));
+        else if (msg.action === "sim_gift") broadcast("event", game.handleGift(msg.user || "VIP_İzleyici", msg.giftName || "Çiğköfte Tepsisi", msg.diamonds || 5, 1, msg.gender || null));
+        else if (msg.action === "sim_follow") broadcast("event", game.handleFollow(msg.user || "YeniÇırak", msg.gender || null));
       } catch (err) {
         ws.send(JSON.stringify({ type: "error", error: err.message }));
       }

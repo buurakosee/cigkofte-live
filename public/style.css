@@ -1,6 +1,6 @@
 :root {
   --bg: #0b0e17;
-  --card: rgba(17, 24, 39, 0.86);
+  --card: rgba(17, 24, 39, 0.88);
   --border: rgba(255, 255, 255, 0.12);
   --text: #f8fafc;
   --muted: #94a3b8;
@@ -11,7 +11,7 @@
 [hidden] { display: none !important; }
 body {
   margin: 0; font-family: system-ui, -apple-system, sans-serif;
-  background: radial-gradient(circle at top, #1f1215, var(--bg) 60%);
+  background: radial-gradient(circle at top, #231115, var(--bg) 62%);
   color: var(--text); min-height: 100vh;
 }
 body.obs { background: transparent !important; }
@@ -38,17 +38,18 @@ input {
 .dock-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .btn {
   background: #1f2937; color: var(--text); border: 1px solid var(--border);
-  border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
 }
 .btn:hover { border-color: #fbbf24; }
 .btn.primary { background: #dc2626; border-color: #dc2626; color: #fff; }
 .btn.accent { background: #2563eb; border-color: #2563eb; color: #fff; }
+.btn.sound-on { background: #059669; border-color: #10b981; color: #fff; }
 .btn.danger:hover { border-color: #ef4444; color: #fca5a5; }
 .sim-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
 .dock-msg { margin: 0; font-size: 12px; color: #93c5fd; min-height: 16px; }
 
 /* STAGE */
-.stage { max-width: 960px; margin: 0 auto; padding: 14px; }
+.stage { max-width: 980px; margin: 0 auto; padding: 14px; }
 .hud-top { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
 .hud-pill {
   background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(8px);
@@ -58,29 +59,86 @@ input {
 .hud-pill.gold { border-color: rgba(245,158,11,0.5); color: #fde68a; }
 .hud-pill.fire { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
 
-.arena { display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 14px; align-items: start; }
+.arena { display: grid; grid-template-columns: 1.3fr 0.85fr; gap: 14px; align-items: start; }
 .tray-col { display: grid; gap: 10px; }
 .tray-wrap {
   position: relative; background: var(--card); border: 1px solid var(--border);
-  border-radius: 20px; padding: 10px; display: grid; place-items: center; overflow: hidden;
+  border-radius: 20px; padding: 12px 14px 10px; overflow: hidden;
   box-shadow: 0 12px 36px rgba(0,0,0,0.45);
 }
-.tray-svg { width: 100%; max-width: 340px; height: auto; transition: transform .12s ease; }
+
+/* SIRADAKİ KARAKTERLER KUYRUĞU */
+.queue-strip {
+  display: flex; align-items: center; gap: 10px; min-height: 58px;
+  background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border);
+  border-radius: 12px; padding: 6px 10px; margin-bottom: 8px; overflow-x: auto;
+}
+.q-title { font-size: 11px; color: #fde68a; font-weight: 700; white-space: nowrap; }
+.queue-list { display: flex; gap: 10px; align-items: center; }
+.q-char {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  animation: qBounce 1.4s ease-in-out infinite;
+}
+.q-char:nth-child(2n) { animation-delay: .3s; }
+.q-char svg { width: 38px; height: 42px; }
+.q-char span {
+  font-size: 10px; background: rgba(0,0,0,0.55); padding: 1px 6px; border-radius: 999px;
+  max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@keyframes qBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* 2D MUTFAK SAHNESİ & YOĞURMA EL ANİMASYONLARI */
+.kitchen-scene { position: relative; display: flex; flex-direction: column; align-items: center; }
+.kneader-stage {
+  position: relative; z-index: 2; margin-bottom: -72px; min-height: 118px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+}
+.kneader-empty { font-size: 12px; color: var(--muted); padding-bottom: 48px; }
+.kneader-badge {
+  background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(251,191,36,0.5);
+  color: #fde68a; font-size: 11.5px; font-weight: 700; padding: 2px 10px;
+  border-radius: 999px; margin-bottom: 2px;
+}
+.kneader-svg { width: 146px; height: 118px; overflow: visible; }
+
+.tray-wrap.kneading .arm-left { animation: armLeftKnead .36s ease-in-out 2; transform-origin: 45px 62px; }
+.tray-wrap.kneading .arm-right { animation: armRightKnead .36s ease-in-out 2; transform-origin: 101px 62px; }
+.tray-wrap.kneading #kofte-mound { animation: moundSquish .36s ease-in-out 2; }
+.tray-wrap.kneading .kneader-head { animation: headBob .36s ease-in-out 2; transform-origin: 73px 35px; }
+
+@keyframes armLeftKnead {
+  0%,100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(7px, 16px) rotate(-14deg); }
+}
+@keyframes armRightKnead {
+  0%,100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(-7px, 16px) rotate(14deg); }
+}
+@keyframes headBob {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+@keyframes moundSquish {
+  0%,100% { transform: scale(1, 1); }
+  50% { transform: scale(1.08, 0.9); }
+}
+
+.tray-svg { width: 100%; max-width: 350px; height: auto; position: relative; z-index: 1; }
 .tray-wrap.shake .tray-svg { animation: kneadShake .28s ease; }
 .tray-wrap.big-shake .tray-svg { animation: bigShake .45s ease; }
 @keyframes kneadShake {
   0%,100% { transform: scale(1) rotate(0deg); }
-  30% { transform: scale(1.04) rotate(-2.5deg); }
-  70% { transform: scale(0.98) rotate(2.5deg); }
+  30% { transform: scale(1.03) rotate(-1.5deg); }
+  70% { transform: scale(0.99) rotate(1.5deg); }
 }
 @keyframes bigShake {
   0%,100% { transform: scale(1); }
-  25% { transform: scale(1.09) rotate(-4deg); }
-  55% { transform: scale(1.06) rotate(4deg); }
-  80% { transform: scale(0.97) rotate(-2deg); }
+  25% { transform: scale(1.07) rotate(-3deg); }
+  55% { transform: scale(1.04) rotate(3deg); }
+  80% { transform: scale(0.98) rotate(-1.5deg); }
 }
 
-.fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
 .fx-pop {
   position: absolute; font-weight: 800; font-size: 15px; color: #fff;
   text-shadow: 0 2px 8px rgba(0,0,0,0.85);
@@ -94,7 +152,7 @@ input {
 
 .portion-banner {
   position: absolute; inset: 16px; display: grid; place-items: center; text-align: center;
-  background: rgba(15, 23, 42, 0.88); border: 2px solid #f59e0b; border-radius: 16px;
+  background: rgba(15, 23, 42, 0.9); border: 2px solid #f59e0b; border-radius: 16px;
   font-size: 18px; font-weight: 800; color: #fde68a; z-index: 10; padding: 14px;
   animation: popIn .3s ease;
 }
@@ -113,7 +171,7 @@ input {
 .cmd-hint {
   display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
   background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-  padding: 7px 11px; font-size: 11.5px; color: var(--muted);
+  padding: 7px 11px; font-size: 11px; color: var(--muted);
 }
 code { background: rgba(255,255,255,0.1); color: #fde68a; padding: 1px 5px; border-radius: 4px; }
 

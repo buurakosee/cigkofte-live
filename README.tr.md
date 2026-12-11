@@ -18,6 +18,8 @@
 ## ✨ Özellikler
 
 - **Gerçek TikTok Canlı Yayın Bağlantısı:** `@kullaniciadi` ile herkese açık canlı yayına şifresiz bağlanır (`tiktok-live-connector`).
+- **2D Animasyonlu Kadın/Erkek Karakterler & Sıra Kuyruğu:** İzleyiciler isimlerinden otomatik tanınarak veya sohbette `!kadın` / `!erkek` yazarak sıraya girer; tepsi başına geçince elleri hareket ederek çiğköfteyi yoğurur.
+- **Canlı Ses Efektleri (WebAudio):** Yoğurma şaplağı, isot cızırtısı (`!isot`), limon sıçrama sesi (`!limon`), hediye fanfarı ve porsiyon zili (harici ses dosyası gerektirmez).
 - **İnteraktif Bakır Tepsi (SVG):** İzleyiciler birlikte çiğköfte yoğurur:
   - **❤️ Beğeni:** Yoğurma ilerlemesi ve kalp kıvılcımları
   - **💬 Sohbet Komutları:** `!isot` (Acı % artırır), `!limon` (ekstra yoğurma), `!lavaş` / `!nar` (`5x`'e kadar combo çarpanı)
